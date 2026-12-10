@@ -76,6 +76,8 @@ class DecisionTree:
 
         self._max_features_ = self._parse_max_features(self._n_features)
         self.root = self._build_tree()
+        self._X = None
+        self._y = None
         return self
 
     def _parse_max_features(self, feature_count: int) -> int:

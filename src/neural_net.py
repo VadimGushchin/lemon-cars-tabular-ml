@@ -1,6 +1,6 @@
 """Двуслойный перцептрон (MLP) на NumPy с ручным Backpropagation, SGD/Adam и Early Stopping."""
 
-from typing import Dict, Iterator, Optional, Tuple
+from collections.abc import Iterator
 
 import numpy as np
 from sklearn.metrics import roc_auc_score
@@ -25,13 +25,13 @@ class MLP:
         self.activation_func = activation_func
         self.learning_rate = learning_rate
         self.optimizer = optimizer
-        self.W1: Optional[np.ndarray] = None
-        self.b1: Optional[np.ndarray] = None
-        self.W2: Optional[np.ndarray] = None
-        self.b2: Optional[np.ndarray] = None
+        self.W1: np.ndarray | None = None
+        self.b1: np.ndarray | None = None
+        self.W2: np.ndarray | None = None
+        self.b2: np.ndarray | None = None
         self.classes_: np.ndarray = np.array([0, 1])
-        self.first_moment: Dict[str, np.ndarray] = {}
-        self.second_moment: Dict[str, np.ndarray] = {}
+        self.first_moment: dict[str, np.ndarray] = {}
+        self.second_moment: dict[str, np.ndarray] = {}
         self.beta1 = 0.9
         self.beta2 = 0.999
         self.epsilon = 1e-8
@@ -99,7 +99,7 @@ class MLP:
 
     def _forward(
         self, X: np.ndarray
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Выполняет прямой проход по двум слоям сети.
         Вход: X (B, D). Выход: кортеж (Z1, A1, Z2, A2) с выходной вероятностью A2 (B, 1).
         """
@@ -130,7 +130,7 @@ class MLP:
         hidden_activations: np.ndarray,
         output_logits: np.ndarray,
         output_probabilities: np.ndarray,
-    ) -> Dict[str, np.ndarray]:
+    ) -> dict[str, np.ndarray]:
         """Вычисляет аналитические градиенты функции потерь по всем параметрам.
         Вход: X, targets и промежуточные тензоры forward. Выход: словарь градиентов {'dW1', 'db1', 'dW2', 'db2'}.
         """
@@ -146,8 +146,8 @@ class MLP:
         return {"dW1": grad_w1, "db1": grad_b1, "dW2": grad_w2, "db2": grad_b2}
 
     def _update_params(
-        self, grads: Dict[str, np.ndarray], step: Optional[int] = None
-    ) -> Optional[int]:
+        self, grads: dict[str, np.ndarray], step: int | None = None
+    ) -> int | None:
         """Обновляет веса сети с помощью SGD или Adam.
         Вход: словарь градиентов grads, текущий шаг step (для Adam). Выход: следующий шаг step или None.
         """
@@ -194,7 +194,7 @@ class MLP:
     @staticmethod
     def _create_batches(
         X: np.ndarray, y: np.ndarray, batch_size: int
-    ) -> Iterator[Tuple[np.ndarray, np.ndarray]]:
+    ) -> Iterator[tuple[np.ndarray, np.ndarray]]:
         """Генерирует перемешанные мини-батчи заданного размера.
         Вход: X (N, D), y (N, 1), batch_size. Выход: итератор пар (X_batch, y_batch).
         """
@@ -209,8 +209,8 @@ class MLP:
         X: np.ndarray,
         y: np.ndarray,
         batch_size: int,
-        step: Optional[int] = None,
-    ) -> Tuple[float, Optional[int]]:
+        step: int | None = None,
+    ) -> tuple[float, int | None]:
         """Выполняет одну эпоху обучения по всем мини-батчам.
         Вход: X, y, batch_size, step. Выход: (средний loss за эпоху, обновлённый step).
         """
@@ -259,8 +259,8 @@ class MLP:
         self,
         X: np.ndarray,
         y: np.ndarray,
-        X_val: Optional[np.ndarray] = None,
-        y_val: Optional[np.ndarray] = None,
+        X_val: np.ndarray | None = None,
+        y_val: np.ndarray | None = None,
         epochs: int = 100,
         batch_size: int = 32,
         verbose: bool = True,
@@ -278,10 +278,10 @@ class MLP:
         val_targets = None if y_val is None else np.asarray(y_val).reshape(-1, 1)
 
         self._weights_initialization(feature_matrix.shape[1])
-        step: Optional[int] = 1 if self.optimizer == "adam" else None
+        step: int | None = 1 if self.optimizer == "adam" else None
         self.first_moment, self.second_moment = {}, {}
         best_gini, patience_counter = -np.inf, 0
-        best_weights: Optional[Dict[str, np.ndarray]] = None
+        best_weights: dict[str, np.ndarray] | None = None
 
         for epoch_index in range(epochs):
             average_loss, step = self._train_epoch(

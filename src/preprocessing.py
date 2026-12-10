@@ -176,40 +176,42 @@ def generate_diff_pairs(
     ]
 
 
-def generate_product_pairs(
-    data: pd.DataFrame, time_cols: Iterable[str] | None = None
-) -> list[tuple[str, str]]:
-    """Формирует список пар признаков для мультипликативных взаимодействий.
+def generate_product_pairs(data: pd.DataFrame, time_cols: Iterable[str] | None = None) -> list[tuple[str, str]]:
+    """Формирует список пар признаков для мультипликативных взаимодействий по доступным колонкам.
     Вход: data и опциональный набор time_cols. Выход: список кортежей (first_column, second_column).
     """
-    selected_time_columns = list(
-        DEFAULT_TIME_COLUMNS if time_cols is None else time_cols
-    )
-    price_columns = get_price_cols(data)
-    temporal_price_pairs = [
-        (time_col, price_col)
-        for time_col in selected_time_columns
-        for price_col in price_columns
+    available_columns = set(data.columns)
+    selected_time_columns = [
+        column for column in (DEFAULT_TIME_COLUMNS if time_cols is None else time_cols) if column in available_columns
     ]
-    return list(FIXED_PRODUCT_PAIRS) + temporal_price_pairs
+    valid_fixed_pairs = [
+        (first, second)
+        for first, second in FIXED_PRODUCT_PAIRS
+        if first in available_columns and second in available_columns
+    ]
+    price_columns = get_price_cols(data)
+    temporal_price_pairs = [(time_col, price_col) for time_col in selected_time_columns for price_col in price_columns]
+    return valid_fixed_pairs + temporal_price_pairs
 
 
 def collect_feature_names(feature_union: object, X_sample: pd.DataFrame) -> list[str]:
-    """Собирает имена выходных признаков из FeatureUnion.
-    Вход: feature_union и срез X_sample. Выход: плоский список имён всех признаков.
+    """Собирает имена выходных признаков из FeatureUnion (при необходимости обучая на X_sample).
+    Вход: feature_union и обучающий срез X_sample. Выход: плоский список имён всех признаков.
     """
     collected_names: list[str] = []
     for transformer_name, transformer in feature_union.transformer_list:
         if hasattr(transformer, "get_feature_names_out"):
-            transformer_names = transformer.get_feature_names_out()
+            try:
+                transformer_names = transformer.get_feature_names_out()
+            except Exception:
+                transformer.fit(X_sample)
+                transformer_names = transformer.get_feature_names_out()
         elif hasattr(transformer, "feature_names_"):
             transformer_names = transformer.feature_names_
         else:
             feature_count = transformer.fit_transform(X_sample).shape[1]
-            transformer_names = [
-                f"{transformer_name}_{index}" for index in range(feature_count)
-            ]
-        collected_names.extend(transformer_names)
+            transformer_names = [f"{transformer_name}_{index}" for index in range(feature_count)]
+        collected_names.extend(list(transformer_names))
     return collected_names
 
 

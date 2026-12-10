@@ -1,6 +1,5 @@
 """Кастомные линейные, вероятностные и метрические классификаторы на NumPy."""
 
-from typing import Optional, Tuple, Union
 
 import numpy as np
 
@@ -34,9 +33,9 @@ class BaseClassifier:
 
     @staticmethod
     def _ensure_array(
-        X: Union[np.ndarray, list],
-        y: Optional[Union[np.ndarray, list]] = None,
-    ) -> Union[np.ndarray, Tuple[np.ndarray, np.ndarray]]:
+        X: np.ndarray | list,
+        y: np.ndarray | list | None = None,
+    ) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
         """Преобразует входные признаки и опционально метки в массивы NumPy.
         Вход: X и опционально y. Выход: ndarray или кортеж (X_array, y_array).
         """
@@ -52,7 +51,7 @@ class LogisticRegression(BaseClassifier):
         learning_rate: float = 0.01,
         n_iter: int = 1000,
         batch_size: int = 32,
-        random_state: Optional[int] = None,
+        random_state: int | None = None,
     ):
         """Инициализирует гиперпараметры градиентного спуска.
         Вход: learning_rate, n_iter, batch_size, random_state. Выход: None.
@@ -61,9 +60,9 @@ class LogisticRegression(BaseClassifier):
         self.n_iter = n_iter
         self.batch_size = batch_size
         self.random_state = random_state
-        self.weights: Optional[np.ndarray] = None
-        self.bias: Optional[float] = None
-        self.classes_: Optional[np.ndarray] = None
+        self.weights: np.ndarray | None = None
+        self.bias: float | None = None
+        self.classes_: np.ndarray | None = None
 
     @staticmethod
     def _sigmoid(logits: np.ndarray) -> np.ndarray:
@@ -124,10 +123,10 @@ class GaussianNB(BaseClassifier):
         """Инициализирует внутренние атрибуты распределения классов.
         Вход: None. Выход: None.
         """
-        self.classes_: Optional[np.ndarray] = None
-        self.theta_: Optional[np.ndarray] = None
-        self.sigma_: Optional[np.ndarray] = None
-        self.priors_: Optional[np.ndarray] = None
+        self.classes_: np.ndarray | None = None
+        self.theta_: np.ndarray | None = None
+        self.sigma_: np.ndarray | None = None
+        self.priors_: np.ndarray | None = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "GaussianNB":
         """Оценивает средние, дисперсии и априорные вероятности по классам.
@@ -173,9 +172,9 @@ class KNN(BaseClassifier):
         Вход: n_neighbors > 0. Выход: None.
         """
         self.n_neighbors = n_neighbors
-        self.X_train: Optional[np.ndarray] = None
-        self.y_train: Optional[np.ndarray] = None
-        self.classes_: Optional[np.ndarray] = None
+        self.X_train: np.ndarray | None = None
+        self.y_train: np.ndarray | None = None
+        self.classes_: np.ndarray | None = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "KNN":
         """Запоминает обучающую выборку и уникальные классы.
