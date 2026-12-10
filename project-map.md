@@ -47,7 +47,7 @@ lemon-cars-tabular-ml/
 | `notebooks/02_trees_and_gradient_boosting.ipynb` | Сравнение `DecisionTree` (`bins=150`), `RandomForest`, `ExtraTrees`, `GBDT` с `XGBoost` (`hist`/`dart`), `LightGBM` и `CatBoost` (`OHE+Count` vs `raw` категории), анализ переобучения | `src.preprocessing`, `src.tree_ensembles`, `src.metrics`, `src.pipelines` | `assets/train_valid_test_gini.png` |
 | `notebooks/03_mlp_from_scratch_vs_sklearn.ipynb` | Обучение `MLP` на NumPy (`tanh` + `SGD` и `relu` + `Adam` с Early Stopping) и верификация против `sklearn.MLPClassifier` на `Train`/`Val`/`Test` | `src.preprocessing`, `src.neural_net`, `src.metrics`, `src.pipelines` | Таблица метрик на 3 сплитах |
 
-## Точки расширения (после отправки CV)
+## Точки расширения 
 
 * **REST API (`app.py`):** оборачивание обученного пайплайна (`CatBoostClassifier` на `raw`-категориях или L1-пайплайна из `src/pipelines.py`) в FastAPI + Pydantic (`POST /predict`).
 * **Контейнеризация и тесты:** `Dockerfile` (`python:3.10-slim`) + `tests/test_pipeline.py` (`pytest`) поверх фасада `src/__init__.py`.
