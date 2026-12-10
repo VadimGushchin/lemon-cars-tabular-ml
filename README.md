@@ -39,7 +39,7 @@ End-to-end решение задачи бинарной классификаци
 * **Валидация без утечек (`src/preprocessing.py`, `src/pipelines.py`):**
   * Хронологический сплит по `PurchDate` (`train.PurchDate < valid.PurchDate < test.PurchDate`).
   * Временной сдвиг `days_since_start` считается строго относительно минимальной даты обучающей выборки (`base_date = train_df['PurchDate'].min()`).
-  * Категории с числом уникальных значений $\\le 30$ кодируются через `OneHotEncoder(handle_unknown='ignore')`, высококардинальные (`Model`, `SubModel`, `BYRNO`, `VNZIP1`) — через `CountEncoder`, а для бустингов неизвестные категории `val`/`test` переводятся в `'missing'`.
+  * Категории с числом уникальных значений $\le 30$ кодируются через `OneHotEncoder(handle_unknown='ignore')`, высококардинальные (`Model`, `SubModel`, `BYRNO`, `VNZIP1`) — через `CountEncoder`, а для бустингов неизвестные категории `val`/`test` переводятся в `'missing'`.
 * **Алгоритмы с нуля на чистом NumPy:**
   * `src/linear_models.py`: `LogisticRegression` (mini-batch SGD), `GaussianNB` (log-sum-exp стабилизация), `KNN` (батчевый расчёт евклидовых расстояний).
   * `src/tree_ensembles.py`: `DecisionTreeClassifier` / `DecisionTreeRegressor` с квантильными порогами (`max_bins`) и итеративным построением на `deque`, `RandomForestClassifier` (параллельное обучение через `joblib`), `ExtraTreesClassifier`, `GBDTClassifier` (антиградиент бинарной кросс-энтропии, `staged_score`).
@@ -83,7 +83,6 @@ lemon-cars-tabular-ml/
     ├── 01_eda_and_linear_baselines.ipynb
     ├── 02_trees_and_gradient_boosting.ipynb
     └── 03_mlp_from_scratch_vs_sklearn.ipynb
-
 ```
 
 ---
@@ -91,19 +90,13 @@ lemon-cars-tabular-ml/
 ## Быстрый старт
 
 1. Клонируйте репозиторий и установите зависимости:
-```bash
-git clone [https://github.com/VadimGushchin/lemon-cars-tabular-ml.git](https://github.com/VadimGushchin/lemon-cars-tabular-ml.git)
-cd lemon-cars-tabular-ml
-pip install -r requirements.txt
-
-```
-
-
-2. Поместите файл `training.csv` из соревнования Kaggle [Don't Get Kicked!](https://www.google.com/search?q=https%3A%2F%2Fwww.kaggle.com%2Fc%2FDontGetKicked) в директорию `data/training.csv`.
+   ```bash
+   git clone https://github.com/VadimGushchin/lemon-cars-tabular-ml.git
+   cd lemon-cars-tabular-ml
+   pip install -r requirements.txt
+   ```
+2. Поместите файл `training.csv` из соревнования Kaggle [Don't Get Kicked!](https://www.kaggle.com/c/DontGetKicked) в директорию `data/training.csv`.
 3. Запустите ноутбуки в `notebooks/` последовательно (`01` $\rightarrow$ `02` $\rightarrow$ `03`) или импортируйте компоненты напрямую из пакета `src`:
-```python
-from src import CatBoostClassifier  # или кастомные модели:
-from src import GBDTClassifier, MLP, build_ohe_count_pipeline, evaluate_splits
-
-
-* на странице `[github.com/VadimGushchin/lemon-cars-tabular-ml](https://github.com/VadimGushchin/lemon-cars-tabular-ml)` корректно отображаются оба графика (`assets/pr_roc_curves.png` и `assets/train_valid_test_gini.png`) и формулы.
+   ```python
+   from src import GBDTClassifier, MLP, build_ohe_count_pipeline, evaluate_splits
+   ```
